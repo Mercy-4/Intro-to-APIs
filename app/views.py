@@ -7,25 +7,20 @@ from app.models import Product
 from app.serializers import ProductSerializer
 
 
-# Create your views here.
-
-
-# functions to carry out these operations on our model (create, fetch, update, delete)
 class ProductListAPIView(APIView):
-    class ProductListAPIView(APIView):
-        def get(self, request):
-            products = Product.objects.all()  # start with all products
+    def get(self, request):
+        products = Product.objects.all()  # start with all products
 
-            # check if ?category=... was passed in the URL
-            category = request.query_params.get("category")
-            if category:
-                # filter products by category (case-insensitive)
-                products = products.filter(category__iexact=category)
+        # check if ?category=... was passed in the URL
+        category = request.query_params.get("category")
+        if category:
+            # filter products by category (case-insensitive)
+            products = products.filter(category__iexact=category)
 
-            serializer = ProductSerializer(products, many=True)
-            return Response(serializer.data)
+        serializer = ProductSerializer(products, many=True)
+        return Response(serializer.data)
 
-    def post(self, request): #a function to save data/products
+    def post(self, request):  # a function to save data/products
         serializer = ProductSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -48,16 +43,15 @@ class ProductListAPIView(APIView):
         )
 
 
-
-class ProductDetailAPIView(APIView): #its for when dealing with one product
-    def get(self, request, pk): #function for fetching one product
-        product = Product.objects.get(pk=pk) #mySQL command select * from products where id=id
+class ProductDetailAPIView(APIView):  # it's for when dealing with one product
+    def get(self, request, pk):  # function for fetching one product
+        product = Product.objects.get(pk=pk)
         serializer = ProductSerializer(product)
         return Response(serializer.data)
 
-    def put(self, request, pk): #function used to update a product
-        product = Product.objects.get(pk=pk) #fetch the product first
-        serializer = ProductSerializer(instance=product, data=request.data) #tell the serializer to update the product with data in the request
+    def put(self, request, pk):  # function used to update a product
+        product = Product.objects.get(pk=pk)
+        serializer = ProductSerializer(instance=product, data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
@@ -67,5 +61,3 @@ class ProductDetailAPIView(APIView): #its for when dealing with one product
         product = Product.objects.get(id=pk)
         product.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
